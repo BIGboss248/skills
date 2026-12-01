@@ -18,7 +18,7 @@ skills hub note.
 | :--- | :--- |
 | `flutter` | `flutter-app-arch`, `flutter-component-dev`, `flutter-dev-setup`, `flutter-observability`, `flutter-setup-localization`, `flutter-spec`, `flutter-theme`, `flutter-windows-desktop` |
 | `nextjs` | `nextjs-api`, `nextjs-component-dev`, `nextjs-dev-setup`, `nextjs-health-probe`, `nextjs-i18n-usage`, `nextjs-opentelemetry`, `nextjs-page-dev`, `nextjs-project-scaffold`, `nextjs-spec`, `nextjs-storybook-story` |
-| `general` | `ag-customizer`, `git-worktree-isolation`, `headless-woocommerce-api`, `plain-output`, `rest-api-design`, `self-repair`, `seo-ops`, `setup-repository`, `skill-creator`, `stitch-design` |
+| `general` | `ag-customizer`, `git-worktree-isolation`, `headless-woocommerce-api`, `rest-api-design`, `self-repair`, `seo-ops`, `setup-repository`, `skill-creator`, `stitch-design` |
 
 ## Who owns what
 
@@ -40,7 +40,6 @@ skills hub note.
 | Branch, worktree, approval, merge | `git-worktree-isolation` | local |
 | Durable project rules | `self-repair` | local |
 | Skill authoring | `skill-creator` | local |
-| Reply style | `plain-output` | local |
 | Visual prototyping | `stitch-design` | local |
 | Cross-stack API contract | `rest-api-design` | local |
 

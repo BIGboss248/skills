@@ -382,13 +382,6 @@
       ]
     },
     {
-      "name": "plain-output",
-      "version": "cf7a1c1b028e",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "rest-api-design",
       "version": "7a9ab11a780f",
       "files": [
