@@ -24,6 +24,20 @@ Resolve configuration in this order; never block on a missing file.
 3. Ask at most two questions if the surface or skeleton verdict is genuinely
    ambiguous.
 
+## Platform guidance lookup
+
+Before writing markup, CSS, or client-side behavior, check what the platform
+already does. Run the two-step lookup in
+[web platform guidance](./references/web-platform-guidance.md) whenever the
+component contains a dialog, popover, menu, tooltip, select, slider, switch,
+form field, carousel, scroll effect, transition, or theme swap — then translate
+the vanilla guide into React, RSC, and tokens as that doc prescribes.
+
+- 2–5 word queries, no framework names, 2 searches and 2 retrieves per component.
+- Offline: the same corpus is mirrored at `skills/general/modern-web-guidance/guides/`.
+- Guides never override this skill: tokens beat raw colors, logical properties
+  beat physical ones, and skeleton/streaming rules beat any animation recipe.
+
 ## 1. Surface placement
 
 A component's folder is decided by **who renders it**, never by its own name.
@@ -137,6 +151,8 @@ not a mood board, and each one carries rules that keep it fast.
 - [ ] The skeleton verdict is recorded, and the artifact matches it.
 - [ ] Every string resolves from a dictionary in every supported locale.
 - [ ] No hardcoded color, physical direction, or unmerged class string.
+- [ ] Platform lookup ran for any dialog, popover, menu, tooltip, form control,
+  or animation, and its modern feature survived the React translation.
 - [ ] Theme-swapped art shares one box and one `priority`, or the concept was
   not used.
 - [ ] No test was authored here; `tdd` owns tests.
@@ -165,6 +181,7 @@ not a mood board, and each one carries rules that keep it fast.
 - [Instant navigation and prefetching](./references/instant-navigation-and-prefetching.md)
 - [Caching and revalidation](./references/caching-and-revalidation.md)
 - [Forms and Server Actions](./references/form-server-actions.md)
+- [Modern web platform guidance](./references/web-platform-guidance.md)
 - [Token verification matrix](./references/token-verification-matrix.md)
 - [Dev server and DevTools](./references/next-devtools-debugging.md)
 - [Next.js docs lookup](./references/nextjs-docs-lookup.md)
