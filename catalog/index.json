@@ -14,6 +14,13 @@
       ]
     },
     {
+      "name": "docker-hardened-base-images",
+      "version": "e873d6ae81c3",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "flutter-app-arch",
       "version": "e8c11c5c4c5f",
       "files": [
@@ -204,7 +211,7 @@
     },
     {
       "name": "nextjs-dev-setup",
-      "version": "a07d4d17320c",
+      "version": "32af6ffcadf7",
       "files": [
         "examples/sample-component.stories.tsx",
         "references/app-icons-and-pwa-guide.md",
@@ -426,7 +433,7 @@
     },
     {
       "name": "setup-repository",
-      "version": "ca676ac5050f",
+      "version": "16b7f0379c8a",
       "files": [
         "references/codebase-memory-and-mcp.md",
         "references/docker-and-cicd-guide.md",

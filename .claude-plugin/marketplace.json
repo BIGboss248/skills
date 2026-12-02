@@ -35,9 +35,10 @@
     },
     {
       "name": "general",
-      "description": "Cross-stack work: repository setup, branches and worktrees, API contracts, SEO checks, skill authoring, and self-repair.",
+      "description": "Cross-stack work: repository setup, hardened container base images, branches and worktrees, API contracts, SEO checks, skill authoring, and self-repair.",
       "skills": [
         "./skills/general/ag-customizer",
+        "./skills/general/docker-hardened-base-images",
         "./skills/general/git-worktree-isolation",
         "./skills/general/headless-woocommerce-api",
         "./skills/general/rest-api-design",

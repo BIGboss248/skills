@@ -87,11 +87,14 @@ To ensure Server Action tokens remain decryptable across server restarts, contai
 
 ## 3. Multi-Stage Dockerfile Architecture
 
-The production Dockerfile employs 3 distinct stages:
+The production Dockerfile employs 3 distinct stages, all built on Docker
+Hardened Images (`dhi.io`), per the
+[docker-hardened-base-images](../../../general/docker-hardened-base-images/SKILL.md)
+skill:
 
-1. **`dependencies` stage**: Installs production dependencies using BuildKit cache mounts (`/root/.local/share/pnpm/store`) and frozen lockfiles.
-2. **`builder` stage**: Compiles the standalone application using `next build`.
-3. **`runner` stage**: Minimal Node 22 slim runtime copying only `.next/standalone`, `.next/static`, and `public/`, running under a non-root `node` user with `STOPSIGNAL SIGTERM` for graceful request draining and `after()` background task completion.
+1. **`dependencies` stage**: `dhi.io/node:<ver>-dev` installing dependencies with BuildKit cache mounts (`/root/.local/share/pnpm/store`) and frozen lockfiles.
+2. **`builder` stage**: the same `-dev` variant compiling the standalone application with `next build`, plus an empty directory staged for the runtime cache.
+3. **`runner` stage**: the `dhi.io/node:<ver>` runtime variant — nonroot and shell-free — copying only `.next/standalone`, `.next/static`, and `public/`, with `STOPSIGNAL SIGTERM` for graceful request draining and `after()` background task completion. Because the runtime has no shell, the prerender cache directory is created in the build stage and copied with `--chown`, never with `RUN mkdir`.
 
 - Dockerfile Template: [`Dockerfile.template`](../resources/templates/Dockerfile.template)
 - Dockerignore Template: [`dockerignore.template`](../resources/templates/dockerignore.template)
