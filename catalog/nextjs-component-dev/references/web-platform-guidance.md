@@ -39,9 +39,8 @@ npx -y modern-web-guidance@latest retrieve "light-dismiss-a-dialog"
 - Cost ceiling per component: 2 searches, 2 retrieves. A retrieve above ~9.5 KB
   writes a temp file — read that path with the file reader, never `cat` it.
 
-**Offline fallback.** The corpus lives in the installed skill at
-`%USERPROFILE%\.agents\skills\modern-web-guidance\guides\`, mirrored in this vault
-at `skills/general/modern-web-guidance/guides/`. Grouped by discipline
+**Offline fallback.** The corpus ships inside the installed skill at
+`%USERPROFILE%\.agents\skills\modern-web-guidance\guides\`. Grouped by discipline
 (`css/`, `forms/`, `html/`, `js/`, `ui-atoms/`, `ui-behaviors/`,
 `ui-components/`, `performance/`, `accessibility/`, `visual-design/`, …) with one
 file per guide slug. Search the folder, then read the matching file in full. It is
