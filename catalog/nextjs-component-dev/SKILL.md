@@ -34,7 +34,8 @@ form field, carousel, scroll effect, transition, or theme swap — then translat
 the vanilla guide into React, RSC, and tokens as that doc prescribes.
 
 - 2–5 word queries, no framework names, 2 searches and 2 retrieves per component.
-- Offline: the same corpus is mirrored at `skills/general/modern-web-guidance/guides/`.
+- Offline: read `guides/` inside the installed `modern-web-guidance` skill
+  (vault mirror: `skills/general/modern-web-guidance/guides/`).
 - Guides never override this skill: tokens beat raw colors, logical properties
   beat physical ones, and skeleton/streaming rules beat any animation recipe.
 

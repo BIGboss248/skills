@@ -391,7 +391,7 @@
     },
     {
       "name": "nextjs-component-dev",
-      "version": "954625bb0958",
+      "version": "6d56e67f107f",
       "files": [
         "examples/cached-data-component/actions.ts",
         "examples/cached-data-component/product-cache.ts",
