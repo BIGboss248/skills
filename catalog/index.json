@@ -1,0 +1,517 @@
+{
+  "skills": [
+    {
+      "name": "ag-customizer",
+      "version": "c098dc0cee35",
+      "files": [
+        "references/hooks-guide.md",
+        "references/mcp-guide.md",
+        "references/plugins-and-configs.md",
+        "references/rules-guide.md",
+        "references/skills-guide.md",
+        "references/workflows-migration.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "docker-hardened-base-images",
+      "version": "e873d6ae81c3",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-app-arch",
+      "version": "e8c11c5c4c5f",
+      "files": [
+        "references/architecture_guide.md",
+        "references/theming_guide.md",
+        "resources/templates/app_theme.dart.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-component-dev",
+      "version": "39924b6a211a",
+      "files": [
+        "references/component-logging.md",
+        "references/desktop-ergonomics.md",
+        "references/l10n-and-rtl.md",
+        "references/reference.md",
+        "references/theme-and-tokens.md",
+        "references/theme-aware-imagery.md",
+        "resources/templates/component_logger.dart.template",
+        "resources/templates/config.template.json",
+        "resources/templates/theme_aware_image.dart.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-dev-setup",
+      "version": "853e2711d2bf",
+      "files": [
+        "references/ai-tools-and-mcp.md",
+        "references/flavors-and-defines.md",
+        "references/git-hooks-and-lints.md",
+        "references/logging-and-observability.md",
+        "references/reference.md",
+        "references/release-please-and-cicd.md",
+        "references/vscode-and-tooling.md",
+        "resources/templates/app_logger.dart.template",
+        "resources/templates/bug_report.yml.template",
+        "resources/templates/config.template.json",
+        "resources/templates/issue_config.yml.template",
+        "resources/templates/release-please.yml.template",
+        "resources/templates/setup.iss.template",
+        "scripts/init_triage_infra.ps1",
+        "scripts/verify-env.ps1",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-observability",
+      "version": "0778c6ee16a6",
+      "files": [
+        "references/error-boundaries.md",
+        "references/logging-standards.md",
+        "references/reference.md",
+        "resources/templates/app_bloc_observer.dart.template",
+        "resources/templates/config.template.json",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-setup-localization",
+      "version": "4894f6e20ca8",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-spec",
+      "version": "d4aa9a9952e1",
+      "files": [
+        "references/project-json-schema.md",
+        "references/reference.md",
+        "resources/templates/config.template.json",
+        "resources/templates/project.template.json",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-theme",
+      "version": "ca7d91047d93",
+      "files": [
+        "references/adaptive-theme.md",
+        "references/animated-toggle.md",
+        "references/circular-reveal.md",
+        "references/semantic-tokens.md",
+        "references/theme-repository.md",
+        "resources/templates/animated_theme_toggle.dart.template",
+        "resources/templates/app_semantic_tokens.dart.template",
+        "resources/templates/app_theme.dart.template",
+        "resources/templates/theme_repository.dart.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flutter-windows-desktop",
+      "version": "4825da2a0a48",
+      "files": [
+        "references/cicd_automation_guide.md",
+        "references/deployment_guide.md",
+        "resources/templates/ci.yml.template",
+        "resources/templates/release-please.yml.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "git-worktree-isolation",
+      "version": "96c073524c5e",
+      "files": [
+        "scripts/worktree.ps1",
+        "scripts/worktree.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "headless-woocommerce-api",
+      "version": "4b98d7bb9a01",
+      "files": [
+        "examples/patch-wordpress.ps1",
+        "examples/storefront-client.ts",
+        "examples/wp-configure.php",
+        "examples/wp-seed-products.php",
+        "references/docker-container-operations.md",
+        "references/headless-api-reference.md",
+        "references/store-configuration-iran.md",
+        "references/storefront-integration.md",
+        "references/storefront-reference.md",
+        "references/verification-playbook.md",
+        "references/windows-local-dev.md",
+        "references/wordpress-bootstrap-and-plugins.md",
+        "resources/templates/dev-traefik/docker-compose.yml",
+        "resources/templates/dev-traefik/traefik.yml",
+        "resources/templates/docker-compose.local.yml",
+        "resources/templates/woocommerce-fetcher.ts",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-api",
+      "version": "bc80ecddf997",
+      "files": [
+        "examples/products-api-example.ts",
+        "references/openapi-spec-guidelines.md",
+        "references/route-handler-patterns.md",
+        "references/zod-to-openapi.md",
+        "resources/templates/docs-route.ts.template",
+        "resources/templates/openapi-registry.ts.template",
+        "resources/templates/problem-details.ts.template",
+        "resources/templates/route-dynamic.ts.template",
+        "resources/templates/route-standard.ts.template",
+        "resources/templates/route-streaming.ts.template",
+        "resources/templates/scalar-page.tsx.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-component-dev",
+      "version": "005867a2b75b",
+      "files": [
+        "examples/cached-data-component/actions.ts",
+        "examples/cached-data-component/product-cache.ts",
+        "examples/feature-card/FeatureCard.stories.tsx",
+        "examples/feature-card/FeatureCard.tsx",
+        "examples/hover-prefetch-link/HoverPrefetchLink.tsx",
+        "examples/tanstack-product/product-cache.ts",
+        "examples/tanstack-product/ProductCard.stories.tsx",
+        "examples/tanstack-product/ProductCard.tsx",
+        "examples/tanstack-product/ProductSection.tsx",
+        "examples/theme-aware-hero/hero.tsx",
+        "examples/theme-aware-hero/theme_hero_backdrop.tsx",
+        "references/caching-and-revalidation.md",
+        "references/form-server-actions.md",
+        "references/instant-navigation-and-prefetching.md",
+        "references/next-devtools-debugging.md",
+        "references/nextjs-docs-lookup.md",
+        "references/rsc-and-state-boundaries.md",
+        "references/theme-aware-imagery.md",
+        "references/token-verification-matrix.md",
+        "references/web-platform-guidance.md",
+        "resources/templates/component.template.tsx",
+        "resources/templates/form-component.template.tsx",
+        "resources/templates/implementation-plan.template.md",
+        "resources/templates/link-status-button.template.tsx",
+        "resources/templates/skeleton.template.tsx",
+        "scripts/verify-dev.ps1",
+        "scripts/verify-dev.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-dev-setup",
+      "version": "32af6ffcadf7",
+      "files": [
+        "examples/sample-component.stories.tsx",
+        "references/app-icons-and-pwa-guide.md",
+        "references/cicd-and-release-automation-guide.md",
+        "references/docker-containerization-guide.md",
+        "references/features/01-project-metadata.md",
+        "references/features/02-framework-core.md",
+        "references/features/03-app-icons-pwa.md",
+        "references/features/04-internationalization.md",
+        "references/features/05-jest-unit-testing.md",
+        "references/features/06-playwright-e2e.md",
+        "references/features/07-storybook.md",
+        "references/features/08-design-system-lint.md",
+        "references/features/11-docker-reverse-proxy.md",
+        "references/features/12-git-hooks-cicd.md",
+        "references/features/13-theming.md",
+        "references/features/14-sentry.md",
+        "references/i18n-setup-guide.md",
+        "references/navigation-pending-guide.md",
+        "references/project-json-schema.md",
+        "references/setup-interview-rounds.md",
+        "references/storybook-guide.md",
+        "references/styling-and-linting-guide.md",
+        "references/testing-guide.md",
+        "references/theming-guide.md",
+        "resources/templates/AGENTS.md.template",
+        "resources/templates/agents/nextjs-dev.md.template",
+        "resources/templates/agents/nextjs-orchestrator.md.template",
+        "resources/templates/agents/nextjs-qa-auditor.md.template",
+        "resources/templates/agents/nextjs-test-author.md.template",
+        "resources/templates/bug_report.yml.template",
+        "resources/templates/cbmignore.template",
+        "resources/templates/commands/create-nextjs-component.md.template",
+        "resources/templates/commands/create-nextjs-page.md.template",
+        "resources/templates/commitlint.config.mjs.template",
+        "resources/templates/docker-compose.prod.yml.template",
+        "resources/templates/docker-compose.yml.template",
+        "resources/templates/Dockerfile.template",
+        "resources/templates/dockerignore.template",
+        "resources/templates/env.example.template",
+        "resources/templates/env.local.template",
+        "resources/templates/eslint.config.mjs.template",
+        "resources/templates/feature-selection-interview.md",
+        "resources/templates/global-boundaries/global-error.tsx.template",
+        "resources/templates/global-boundaries/root-error.tsx.template",
+        "resources/templates/global-boundaries/root-forbidden.tsx.template",
+        "resources/templates/global-boundaries/root-not-found.tsx.template",
+        "resources/templates/global-boundaries/root-unauthorized.tsx.template",
+        "resources/templates/global.d.ts.template",
+        "resources/templates/i18n/navigation.ts.template",
+        "resources/templates/i18n/request.ts.template",
+        "resources/templates/i18n/routing.ts.template",
+        "resources/templates/issue_config.yml.template",
+        "resources/templates/jest.config.ts.template",
+        "resources/templates/jest.setup.ts.template",
+        "resources/templates/Link.tsx.template",
+        "resources/templates/locale-layout.tsx.template",
+        "resources/templates/manifest.ts.template",
+        "resources/templates/messages/en.json.template",
+        "resources/templates/messages/fa.json.template",
+        "resources/templates/middleware.ts.template",
+        "resources/templates/next.config.ts.template",
+        "resources/templates/nextjs-setup-features.schema.json",
+        "resources/templates/nginx-site.conf.template",
+        "resources/templates/playwright.config.ts.template",
+        "resources/templates/project.template.json",
+        "resources/templates/providers.tsx.template",
+        "resources/templates/proxy.ts.template",
+        "resources/templates/release-please-config.json.template",
+        "resources/templates/release-please-manifest.json.template",
+        "resources/templates/release-please.yml.template",
+        "resources/templates/rules/agent-boundaries.md.template",
+        "resources/templates/storybook-main.ts.template",
+        "resources/templates/storybook-preview.tsx.template",
+        "resources/templates/theme-toggle.tsx.template",
+        "resources/templates/vscode-launch.json.template",
+        "scripts/init_triage_infra.ps1",
+        "scripts/verify-project-config.ps1",
+        "scripts/verify-project-config.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-health-probe",
+      "version": "d374833ec5ad",
+      "files": [
+        "references/health-contract.md",
+        "resources/templates/docker-compose.healthcheck.template.yml",
+        "resources/templates/route-no-db.ts.template",
+        "resources/templates/route-with-db.ts.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-i18n-usage",
+      "version": "651e0b5d1052",
+      "files": [
+        "references/examples.md",
+        "scripts/verify-dictionaries.ps1",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-opentelemetry",
+      "version": "ab5d80f29109",
+      "files": [
+        "references/otel-contract.md",
+        "resources/templates/env.otel.template",
+        "resources/templates/instrumentation.ts.template",
+        "scripts/mock_collector.js",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-page-dev",
+      "version": "5d077b0fff58",
+      "files": [
+        "references/metadata-and-seo.md",
+        "references/page-conventions-and-lifecycle.md",
+        "references/seo-structured-data-guide.md",
+        "references/static-params-and-i18n.md",
+        "references/streaming-and-boundaries.md",
+        "resources/templates/error.tsx.template",
+        "resources/templates/json-ld.tsx.template",
+        "resources/templates/layout.tsx.template",
+        "resources/templates/loading.tsx.template",
+        "resources/templates/page.tsx.template",
+        "scripts/verify-page.ps1",
+        "scripts/verify-page.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-project-scaffold",
+      "version": "ebb2082fa456",
+      "files": [
+        "references/project-schema.md",
+        "resources/templates/project.json.template",
+        "resources/templates/routes.ts.template",
+        "resources/templates/site-config.ts.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-spec",
+      "version": "9f5ae24e7a55",
+      "files": [
+        "references/architecture-contracts.md",
+        "references/feature-packs.md",
+        "references/workspace-inspection.md",
+        "resources/templates/01-strategy-brief.md.template",
+        "resources/templates/02-sitemap-and-routes.md.template",
+        "resources/templates/03-ui-design-tokens.md.template",
+        "resources/templates/04-architecture-contracts.md.template",
+        "resources/templates/api/route.ts.template",
+        "resources/templates/env.development.template",
+        "resources/templates/env.example.template",
+        "resources/templates/seo/robots.ts.template",
+        "resources/templates/seo/sitemap.ts.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "nextjs-storybook-story",
+      "version": "9fc4bf0a69c7",
+      "files": [
+        "examples/feature-card/FeatureCard.stories.tsx",
+        "examples/feature-card/FeatureCard.tsx",
+        "examples/tanstack-product/product-cache.ts",
+        "examples/tanstack-product/ProductCard.stories.tsx",
+        "examples/tanstack-product/ProductCard.tsx",
+        "examples/tanstack-product/ProductSection.tsx",
+        "scripts/verify-storybook.ps1",
+        "scripts/verify-storybook.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "rest-api-design",
+      "version": "7a9ab11a780f",
+      "files": [
+        "examples/order-management-api.openapi.yaml",
+        "references/http-methods-and-status-codes.md",
+        "references/openapi-3-1-spec-structure.md",
+        "references/resource-modeling-and-uris.md",
+        "references/rfc9457-problem-details.md",
+        "references/versioning-and-evolution.md",
+        "resources/templates/api-design-spec.template.md",
+        "resources/templates/openapi-v3.1.template.yaml",
+        "resources/templates/problem-details.schema.yaml",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "self-repair",
+      "version": "2c0e22a401ba",
+      "files": [
+        "assets/autofix.template.json",
+        "references/rule-categories.md",
+        "resources/templates/autofix.json.template",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "seo-ops",
+      "version": "82ed0d129f5c",
+      "files": [
+        "references/cicd-pipeline-guide.md",
+        "references/mcp-setup-guide.md",
+        "references/ranking-optimization-guide.md",
+        "resources/templates/mcp_config.template.json",
+        "resources/templates/seo-ci.yml.template",
+        "resources/templates/seo-pre-push.ps1.template",
+        "resources/templates/seo-pre-push.sh.template",
+        "scripts/verify-seo-setup.ps1",
+        "scripts/verify-seo-setup.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "setup-repository",
+      "version": "16b7f0379c8a",
+      "files": [
+        "references/codebase-memory-and-mcp.md",
+        "references/docker-and-cicd-guide.md",
+        "references/features/01-project-metadata.md",
+        "references/features/02-agent-contract.md",
+        "references/features/03-mcp-servers.md",
+        "references/features/04-git-hooks.md",
+        "references/features/05-docker.md",
+        "references/features/06-github-repository.md",
+        "references/features/07-triage-templates.md",
+        "references/features/08-release-please.md",
+        "references/features/09-branch-protection.md",
+        "references/features/10-code-review.md",
+        "references/features/11-nextjs-i18n.md",
+        "references/features/12-planning-workflow.md",
+        "references/features/13-code-scanning.md",
+        "references/features/14-github-project.md",
+        "references/features/15-readme-badges.md",
+        "references/github-repository-setup.md",
+        "references/mcp-server-catalog.md",
+        "resources/engineering-standards.md",
+        "resources/templates/AGENTS.md.template",
+        "resources/templates/bug_report.yml.template",
+        "resources/templates/cbmignore.template",
+        "resources/templates/code-review-report.md.template",
+        "resources/templates/codeql.yml.template",
+        "resources/templates/docker-compose.prod.yml.template",
+        "resources/templates/docker-compose.yml.template",
+        "resources/templates/Dockerfile.template",
+        "resources/templates/feature_request.yml.template",
+        "resources/templates/feature-selection-interview.md",
+        "resources/templates/i18n/global.d.ts.template",
+        "resources/templates/i18n/locale-layout.tsx.template",
+        "resources/templates/i18n/messages/en.json.template",
+        "resources/templates/i18n/messages/fa.json.template",
+        "resources/templates/i18n/middleware.ts.template",
+        "resources/templates/i18n/navigation.ts.template",
+        "resources/templates/i18n/proxy.ts.template",
+        "resources/templates/i18n/request.ts.template",
+        "resources/templates/i18n/routing.ts.template",
+        "resources/templates/issue_config.yml.template",
+        "resources/templates/project-sync.yml.template",
+        "resources/templates/pull_request_template.md.template",
+        "resources/templates/readme-badges.md.template",
+        "resources/templates/release-please.yml.template",
+        "resources/templates/review.command.md.template",
+        "resources/templates/reviewer.agent.md.template",
+        "resources/templates/setup-features.schema.json",
+        "scripts/init_github_project.ps1",
+        "scripts/init_triage_infra.ps1",
+        "scripts/verify-i18n-setup.ps1",
+        "scripts/verify-i18n-setup.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "skill-creator",
+      "version": "6f83264b0632",
+      "files": [
+        "references/adaptive-discovery-rounds.md",
+        "references/evals-and-verification.md",
+        "references/frontmatter-and-triggers.md",
+        "references/progressive-disclosure.md",
+        "references/skill-templates.md",
+        "scripts/scaffold_skill.ps1",
+        "scripts/scaffold_skill.sh",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "stitch-design",
+      "version": "5c05fd1d7b15",
+      "files": [
+        "references/stitch-api-protocol.md",
+        "references/subagent-audit-prompt.md",
+        "resources/templates/stitch-meta.json.template",
+        "SKILL.md"
+      ]
+    }
+  ]
+}
