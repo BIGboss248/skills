@@ -1,0 +1,155 @@
+name: 02 Release Please
+
+# Stage 2 of the numbered release pipeline, split out of `01 Tests`
+# so a monitor shows tests and release work as two numbered runs and a
+# failure names its stage. This workflow has no `push` or tag trigger: the
+# only automatic entry point is the dispatch job in `01 Tests`, which runs
+# after all three gate jobs passed and passes the tested commit SHA as an
+# input. That keeps the release invariant - a tag can only
+# be created by a pipeline whose gate passed on that exact commit.
+#
+# The guard below closes the one race a separate workflow opens: `main` can
+# move between the gates finishing and this run starting, and Release
+# Please reads the current `main` history. If the tip no longer equals the
+# tested SHA this run stands down with a warning and no side effects; the
+# newer push has its own `01 Tests` run (and its own dispatch), so the
+# release catches up idempotently without ever covering untested commits.
+# A manual dispatch without `tested_sha` is the operator retry path and
+# skips the guard deliberately.
+#
+# The image and digest workflows have no `push` trigger either, so the tag
+# created here reaches them exactly once, through the dispatches in this
+# job: one merge of the release PR, one build per image (#212).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tested_sha:
+        description: "Commit the 01 Tests gates passed on (must still be the tip of main)"
+        required: false
+        type: string
+      upstream_run_id:
+        description: "Run ID of the 01 Tests run that dispatched this stage"
+        required: false
+        type: string
+
+# Least-privilege floor. The job escalates to the writes below.
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    name: Release Please
+    # Release Please acts on the default branch only. A dispatch aimed at
+    # any other ref is a no-op (skipped job), never a release.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      # Required by the image dispatches below: `workflow_dispatch` is
+      # exempt from the suppression GitHub applies to runs caused by
+      # `GITHUB_TOKEN`.
+      actions: write
+    env:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+    # Never cancel a release mid-flight: a half-created tag/release has no
+    # rollback, so a queued release waits instead of replacing the running one.
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
+    steps:
+      # The tested-tip guard (#363): stand down if `main` moved past the
+      # commit the gates tested. Skips every later step via `proceed`.
+      - name: Check the tested commit is still the tip of main
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TESTED_SHA: ${{ inputs.tested_sha }}
+        run: |
+          if [ -z "$TESTED_SHA" ]; then
+            echo "manual dispatch without a tested SHA; proceeding"
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tip="$(gh api "repos/${GH_REPO}/branches/main" --jq '.commit.sha')"
+          if [ "$tip" != "$TESTED_SHA" ]; then
+            echo "::warning::main tip is $tip but the gates passed on $TESTED_SHA; the newer push has its own pipeline, so this run stands down"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A token other than the default `GITHUB_TOKEN` lets the release PR run
+      # `01 Tests`, so branch protection can require the gate. The images do
+      # not need it: they are dispatched explicitly below (#212).
+      - name: Check release token
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::warning title=RELEASE_PLEASE_TOKEN is not set::Falling back to GITHUB_TOKEN. The release PR will not run CI. Add a fine-grained PAT or GitHub App token with contents:write and pull-requests:write so the release PR can run the gate."
+          fi
+
+      - name: Checkout
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release token must never be persisted into .git/config.
+          persist-credentials: false
+
+      # Pinned to the v5.0.0 commit: this action receives a write-scoped token,
+      # so a moved major tag must not be able to swap the code under it.
+      - name: Run Release Please
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # The single entry point for a release: the tag exists but starts
+      # no workflow of its own, so dispatch the pipelines here, once, on the tag
+      # ref. All three images publish their semver and `sha-*` tags plus `latest`,
+      # and the digest job records them.
+      - name: Publish the images for the new tag
+        if: ${{ steps.guard.outputs.proceed == 'true' && steps.release.outputs.release_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          # Retry each dispatch: a transient API rejection must not leave a
+          # release with no images, because `release_created` is already false
+          # on the next green push and would not retry it (review R-007).
+          dispatch() {
+            for attempt in 1 2 3; do
+              if gh workflow run "$1" --ref "$TAG"; then
+                echo "dispatched $1 on $TAG"
+                return 0
+              fi
+              echo "dispatch of $1 failed (attempt $attempt/3)"
+              sleep 10
+            done
+            echo "::error::could not dispatch $1 on $TAG"
+            return 1
+          }
+
+          # TODO: dispatch each image workflow once, by file name, e.g.:
+          # dispatch images.yml
+          # dispatch release-digests.yml
+
+      - name: Summarise
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        env:
+          UPSTREAM_RUN_ID: ${{ inputs.upstream_run_id }}
+        run: |
+          {
+            echo "### 02 Release Please"
+            echo
+            echo "- Upstream Tests run: \`${UPSTREAM_RUN_ID:-manual dispatch}\`"
+            echo "- Release created: \`${{ steps.release.outputs.release_created }}\`"
+            echo "- Tag: \`${{ steps.release.outputs.tag_name }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
