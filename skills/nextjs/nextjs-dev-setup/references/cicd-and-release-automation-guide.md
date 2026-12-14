@@ -83,35 +83,45 @@ The only supported pipeline is:
 
 ```text
 push to main
-  -> quality gate (lint, typecheck, Jest, Playwright, build)   [quality]
-  -> Release Please runs                                        [release]
+  -> 01 Tests: every gate job passes (lint, typecheck, Jest,
+     Playwright, build, compose checks)                         [01 Tests]
+  -> dispatch job (needs every gate, main only) passes
+     tested_sha + upstream_run_id to stage 2
+  -> 02 Release Please (workflow_dispatch only)                 [02]
+       |-- main tip != tested_sha: stands down, no side effects
        |-- no merged release PR: opens/updates the release PR
        |                         -> NO image is built or pushed
        `-- a release PR was merged by the user:
              creates the GitHub release + tag
-             -> build linux/amd64                                 [publish]
-             -> build linux/arm64                                 [publish]
-             -> stitch digests into one manifest list             [merge]
-             -> push GHCR tags for the Release Please version
+             -> dispatch each image workflow by file name, once,
+                on the tag ref                                  [03a/b/c]
+             -> digests last                                     [06]
 ```
 
 Hard rules:
 
-- **The user merging the release PR is the gate.** Publish only runs when
-  `needs.release.outputs.released == 'true'`, i.e. Release Please created a
-  release in this run. A push that merely opens or updates the release PR must
-  produce no image and must not move `latest`.
-- **Keep `release` and the image jobs in the same workflow run.** Release
-  Please uses `GITHUB_TOKEN`, and GitHub never starts a follow-up run for tags,
-  releases, or PRs created with that token. A separate `on: release` workflow
-  would not fire; the image jobs must consume the `release` job outputs in the
-  same run.
+- **The user merging the release PR is the gate.** Images are dispatched only
+  when Release Please created a release in that stage run. A push that merely
+  opens or updates the release PR must produce no image and must not move
+  `latest`.
+- **Chain stages with an explicit `workflow_dispatch`, never `workflow_run`.**
+  Number the stages (`01 Tests`, `02 Release Please`, `03a/03b/03c` images,
+  `06` digests; parallel checks stay unnumbered). The gate workflow's dispatch
+  job `needs` every gate, runs only on `main`, and passes the tested commit SHA
+  as `tested_sha`; the release stage verifies that SHA is still the `main` tip
+  and stands down with no side effects when it is not. Release Please uses
+  `GITHUB_TOKEN`, and GitHub never starts a follow-up run for tags, releases, or
+  PRs created with that token, so an `on: release` workflow would not fire —
+  the explicit dispatch is the only reliable handoff, and no stage may carry a
+  second `push` or tag trigger that would run the same billed work twice.
 - **Build from the release tag, not the triggering SHA.** `next.config.ts` reads
   `package.json` for `NEXT_PUBLIC_APP_VERSION` (and the commit for
-  `deploymentId`), so checking out `needs.release.outputs.tag` keeps the baked
-  version equal to the image tag even if Release Please tags an earlier commit.
-- **A red gate must never publish.** `publish` transitively `needs` `quality`
-  through `release`; never add `if: always()` to either image job.
+  `deploymentId`), so checking out the release tag keeps the baked version
+  equal to the image tag even if Release Please tags an earlier commit.
+- **A red gate must never publish.** The dispatch job `needs` every gate with
+  no `if: always()` anywhere in the chain, and the image workflows are only
+  ever dispatched (by file name, once per tag) after the release stage reports
+  a created release.
 
 ### 5.2 Release Please manifest configuration
 

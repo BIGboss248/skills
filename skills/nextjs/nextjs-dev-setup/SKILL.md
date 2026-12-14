@@ -139,8 +139,13 @@ checks belong to `tdd`, `code-review`, and the repository's own hooks.
 - **Docker names** — OCI image names must be lowercase.
 - **Test gate** — never point pre-push at a script that does not exist; degrade
   to lint and record it.
-- **Release gate** — keep `release` and image jobs in one workflow and publish
-  only when `needs.release.outputs.released == 'true'`.
+- **Release gate** — chain numbered stages with an explicit `workflow_dispatch`:
+  the test workflow (`01 Tests`) dispatches the release workflow (`02 Release
+  Please`) only after every gate passes on `main`, passing the tested commit
+  SHA, which the release stage verifies is still the `main` tip before acting.
+  Never chain with `workflow_run` or a second `push`/`release` trigger (no run
+  is spawned for `GITHUB_TOKEN` creations, and a second trigger runs the same
+  billed work twice); publish images only from the release stage, once per tag.
 - **Sentry prompt vs. reality** — the pasted prompt describes the SDK it knows;
   confirm any build-time value it introduces actually exists during `next build`,
   because `NEXT_PUBLIC_*` is inlined there and a platform that injects it only at

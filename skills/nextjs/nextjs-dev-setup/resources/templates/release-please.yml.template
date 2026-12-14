@@ -1,287 +1,155 @@
-name: CI, Release & Multi-Arch Publish
+name: 02 Release Please
 
-# Release contract:
-#   quality gate -> Release Please -> human merges the release PR
-#     -> release job creates the tag -> publish (amd64 + arm64) -> merge manifest
+# Stage 2 of the numbered release pipeline, split out of `01 Tests`
+# so a monitor shows tests and release work as two numbered runs and a
+# failure names its stage. This workflow has no `push` or tag trigger: the
+# only automatic entry point is the dispatch job in `01 Tests`, which runs
+# after all three gate jobs passed and passes the tested commit SHA as an
+# input. That keeps the release invariant - a tag can only
+# be created by a pipeline whose gate passed on that exact commit.
 #
-# The image jobs live in THIS workflow on purpose. Release Please uses
-# GITHUB_TOKEN, and GitHub never starts a follow-up workflow run for tags or
-# releases created with that token, so a separate `on: release` workflow would
-# never fire. `publish`/`merge` consume the `release` job outputs in the same run.
+# The guard below closes the one race a separate workflow opens: `main` can
+# move between the gates finishing and this run starting, and Release
+# Please reads the current `main` history. If the tip no longer equals the
+# tested SHA this run stands down with a warning and no side effects; the
+# newer push has its own `01 Tests` run (and its own dispatch), so the
+# release catches up idempotently without ever covering untested commits.
+# A manual dispatch without `tested_sha` is the operator retry path and
+# skips the guard deliberately.
 #
-# Until the user merges the release PR, `released` is false: no image is built,
-# no tag is pushed, and `latest` does not move.
+# The image and digest workflows have no `push` trigger either, so the tag
+# created here reaches them exactly once, through the dispatches in this
+# job: one merge of the release PR, one build per image (#212).
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      tested_sha:
+        description: "Commit the 01 Tests gates passed on (must still be the tip of main)"
+        required: false
+        type: string
+      upstream_run_id:
+        description: "Run ID of the 01 Tests run that dispatched this stage"
+        required: false
+        type: string
 
-concurrency:
-  # PR runs are disposable; `main` runs must never be cancelled mid-release.
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
+# Least-privilege floor. The job escalates to the writes below.
 permissions:
   contents: read
 
 jobs:
-  quality:
-    name: Lint, typecheck, unit and browser tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "pnpm"
-
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm exec tsc --noEmit
-
-      # Fail fast on the in-memory tier before installing browsers.
-      - name: Run Jest Unit Tests
-        run: pnpm test
-
-      # Cache Playwright browser binaries to eliminate recurring download time.
-      - name: Cache Playwright Browsers
-        uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
-
-      - name: Install Playwright Browsers & OS Dependencies
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps
-
-      # Static-shell (no-JS) assertions must read the raw response or run against
-      # `next build` + `next start`; `next dev` streams behind `loading.tsx` and
-      # hides the prerendered shell from a JavaScript-disabled browser.
-      - name: Run Playwright E2E Tests
-        run: pnpm test:e2e
-
-      # Next.js build cache: prevents a full rebuild and the "No Cache Detected"
-      # diagnostic on every run.
-      - name: Restore Next.js Build Cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-
-
-      - name: Build
-        run: pnpm build
-        env:
-          # Build-time origin: `NEXT_PUBLIC_*` values are inlined, so this must
-          # match the image's public origin. Override with a repository variable.
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
-
-  release:
+  release-please:
     name: Release Please
-    needs: [quality]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Release Please acts on the default branch only. A dispatch aimed at
+    # any other ref is a no-op (skipped job), never a release.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Serialize release runs across pushes and never cancel one in flight.
-    concurrency:
-      group: release-please
-      cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: write
-      issues: write
-    outputs:
-      # Root package (".") outputs are unprefixed.
-      released: ${{ steps.release.outputs.releases_created }}
-      version: ${{ steps.release.outputs.version }}
-      tag: ${{ steps.release.outputs.tag_name }}
-      sha: ${{ steps.release.outputs.sha }}
+      # Required by the image dispatches below: `workflow_dispatch` is
+      # exempt from the suppression GitHub applies to runs caused by
+      # `GITHUB_TOKEN`.
+      actions: write
+    env:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+    # Never cancel a release mid-flight: a half-created tag/release has no
+    # rollback, so a queued release waits instead of replacing the running one.
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
     steps:
-      # Requires release-please-config.json + .release-please-manifest.json.
-      # For a single root package with `include-component-in-tag: false`, the
-      # config MUST keep `package-name: ""`; otherwise the merged release PR
-      # stays on `autorelease: pending` ("PR component: undefined does not match
-      # configured component") and no release or image is ever produced.
-      - name: Run Release Please
-        id: release
-        uses: googleapis/release-please-action@v4
+      # The tested-tip guard (#363): stand down if `main` moved past the
+      # commit the gates tested. Skips every later step via `proceed`.
+      - name: Check the tested commit is still the tip of main
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TESTED_SHA: ${{ inputs.tested_sha }}
+        run: |
+          if [ -z "$TESTED_SHA" ]; then
+            echo "manual dispatch without a tested SHA; proceeding"
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tip="$(gh api "repos/${GH_REPO}/branches/main" --jq '.commit.sha')"
+          if [ "$tip" != "$TESTED_SHA" ]; then
+            echo "::warning::main tip is $tip but the gates passed on $TESTED_SHA; the newer push has its own pipeline, so this run stands down"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A token other than the default `GITHUB_TOKEN` lets the release PR run
+      # `01 Tests`, so branch protection can require the gate. The images do
+      # not need it: they are dispatched explicitly below (#212).
+      - name: Check release token
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::warning title=RELEASE_PLEASE_TOKEN is not set::Falling back to GITHUB_TOKEN. The release PR will not run CI. Add a fine-grained PAT or GitHub App token with contents:write and pull-requests:write so the release PR can run the gate."
+          fi
+
+      - name: Checkout
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The release token must never be persisted into .git/config.
+          persist-credentials: false
+
+      # Pinned to the v5.0.0 commit: this action receives a write-scoped token,
+      # so a moved major tag must not be able to swap the code under it.
+      - name: Run Release Please
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Builds each architecture on its native hosted runner (no QEMU) and pushes
-  # by digest. The `merge` job owns the tag names, so the two legs never race.
-  publish:
-    name: Publish image (${{ matrix.platform }})
-    needs: [release]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.release.outputs.released == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-latest
-            platform: linux/amd64
-            arch: amd64
-          - runner: ubuntu-24.04-arm
-            platform: linux/arm64
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      # Build the released commit, not the push SHA: next.config.ts reads
-      # package.json for NEXT_PUBLIC_APP_VERSION, so the baked version must match
-      # the image tag even if Release Please tagged an earlier commit.
-      - name: Checkout Released Commit
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.release.outputs.tag }}
-
-      - name: Lowercase Repository Name
-        run: |
-          echo "IMAGE_NAME=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Resolve Release Metadata
-        id: release_meta
+      # The single entry point for a release: the tag exists but starts
+      # no workflow of its own, so dispatch the pipelines here, once, on the tag
+      # ref. All three images publish their semver and `sha-*` tags plus `latest`,
+      # and the digest job records them.
+      - name: Publish the images for the new tag
+        if: ${{ steps.guard.outputs.proceed == 'true' && steps.release.outputs.release_created == 'true' }}
         env:
-          RELEASE_VERSION: ${{ needs.release.outputs.version }}
-          RELEASE_SHA: ${{ needs.release.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag_name }}
         run: |
-          echo "version=${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "short=${RELEASE_SHA::7}" >> "$GITHUB_OUTPUT"
+          # Retry each dispatch: a transient API rejection must not leave a
+          # release with no images, because `release_created` is already false
+          # on the next green push and would not retry it (review R-007).
+          dispatch() {
+            for attempt in 1 2 3; do
+              if gh workflow run "$1" --ref "$TAG"; then
+                echo "dispatched $1 on $TAG"
+                return 0
+              fi
+              echo "dispatch of $1 failed (attempt $attempt/3)"
+              sleep 10
+            done
+            echo "::error::could not dispatch $1 on $TAG"
+            return 1
+          }
 
-      - name: Extract Docker Metadata (labels)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.IMAGE_NAME }}
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ needs.release.outputs.sha }}
-            org.opencontainers.image.version=${{ steps.release_meta.outputs.version }}
+          # TODO: dispatch each image workflow once, by file name, e.g.:
+          # dispatch images.yml
+          # dispatch release-digests.yml
 
-      # Adjust the Dockerfile path when N11 places the build definition elsewhere.
-      - name: Build and Push by Digest
-        id: build
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./prod/Dockerfile
-          platforms: ${{ matrix.platform }}
-          labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
-          build-args: |
-            GIT_SHA=${{ steps.release_meta.outputs.short }}
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
-          cache-from: type=gha,scope=${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
-
-      - name: Export Digest
-        run: |
-          mkdir -p /tmp/digests
-          digest="${{ steps.build.outputs.digest }}"
-          touch "/tmp/digests/${digest#sha256:}"
-
-      - name: Upload Digest
-        uses: actions/upload-artifact@v4
-        with:
-          name: digests-${{ matrix.arch }}
-          path: /tmp/digests/*
-          if-no-files-found: error
-          retention-days: 1
-
-  # Joins the architecture digests into one manifest list and applies the
-  # Release Please version tags.
-  merge:
-    name: Publish multi-arch manifest
-    needs: [release, publish]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.release.outputs.released == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - name: Download Digests
-        uses: actions/download-artifact@v4
-        with:
-          path: /tmp/digests
-          pattern: digests-*
-          merge-multiple: true
-
-      - name: Lowercase Repository Name
-        run: |
-          echo "IMAGE_NAME=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Resolve Release Metadata
-        id: release_meta
+      - name: Summarise
+        if: ${{ steps.guard.outputs.proceed == 'true' }}
         env:
-          RELEASE_VERSION: ${{ needs.release.outputs.version }}
-          RELEASE_SHA: ${{ needs.release.outputs.sha }}
+          UPSTREAM_RUN_ID: ${{ inputs.upstream_run_id }}
         run: |
-          echo "version=${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "short=${RELEASE_SHA::7}" >> "$GITHUB_OUTPUT"
-
-      - name: Create and Push Manifest List
-        working-directory: /tmp/digests
-        env:
-          VERSION: ${{ steps.release_meta.outputs.version }}
-          SHORT: ${{ steps.release_meta.outputs.short }}
-        run: |
-          digests=()
-          for digest in *; do
-            digests+=("${IMAGE_NAME}@sha256:${digest}")
-          done
-          docker buildx imagetools create \
-            -t "${IMAGE_NAME}:${VERSION}" \
-            -t "${IMAGE_NAME}:${VERSION}-sha-${SHORT}" \
-            -t "${IMAGE_NAME}:sha-${SHORT}" \
-            -t "${IMAGE_NAME}:latest" \
-            "${digests[@]}"
-
-      - name: Inspect Manifest
-        env:
-          VERSION: ${{ steps.release_meta.outputs.version }}
-        run: docker buildx imagetools inspect "${IMAGE_NAME}:${VERSION}"
+          {
+            echo "### 02 Release Please"
+            echo
+            echo "- Upstream Tests run: \`${UPSTREAM_RUN_ID:-manual dispatch}\`"
+            echo "- Release created: \`${{ steps.release.outputs.release_created }}\`"
+            echo "- Tag: \`${{ steps.release.outputs.tag_name }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

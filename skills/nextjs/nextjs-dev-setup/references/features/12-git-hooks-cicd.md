@@ -53,15 +53,30 @@ remotes without GitHub Actions.
      `include-component-in-tag` is `false`; a non-empty name makes Release Please
      refuse to tag the merged release PR (`PR component: undefined does not match
      configured component`), which silently blocks every later image.
-   - [release-please.yml.template](../../resources/templates/release-please.yml.template)
-     to `.github/workflows/release-please.yml`. The workflow is
-     `quality -> release -> publish (matrix) -> merge`, in one run: Release
-     Please uses `GITHUB_TOKEN`, so a separate `on: release` workflow would never
-     fire. The image jobs are gated on `needs.release.outputs.released == 'true'`,
-     so **only merging the release PR** produces images.
+   - Chain the pipeline as numbered, dispatch-linked stages — never one mixed
+     workflow and never `workflow_run`:
+     - `01 Tests` (the CI workflow) runs the gates (`quality`, plus browser and
+       compose tiers when present) and ends with a tiny dispatch job that
+       `needs` every gate, runs only on a `main` push or manual dispatch on
+       `main`, and calls `gh workflow run release-please.yml --ref main` with
+       `tested_sha` = the gated commit and `upstream_run_id` (retry the call
+       three times; the job is skipped on pull requests).
+     - [release-please.yml.template](../../resources/templates/release-please.yml.template)
+       to `.github/workflows/release-please.yml`, named `02 Release Please`,
+       triggered by `workflow_dispatch` only. It stands down with a warning and
+       no side effects when the current `main` tip differs from `tested_sha`
+       (a manual dispatch without the input is the operator retry path), then
+       runs Release Please and dispatches each image workflow **by file name**
+       once on the new tag, only when a release was created — so **only merging
+       the release PR** produces images, exactly once per tag.
+     - Number the image stages after it (`03a`, `03b`, `03c`, digests last as
+       `06`); parallel checks (docs, weekly security scan, manual mirrors) carry
+       no stage number. A separate `on: release` workflow would never fire:
+       Release Please uses `GITHUB_TOKEN`, and GitHub suppresses runs for
+       token-created tags and releases — the explicit dispatch is the chain.
    - Enable `.next/cache` build caching, the Playwright browser cache, and the
      native multi-arch matrix (`ubuntu-latest` + `ubuntu-24.04-arm`) only when
-     selected. Build from `needs.release.outputs.tag`, not the push SHA, so the
+     selected. Build from the release tag, not the push SHA, so the
      baked `NEXT_PUBLIC_APP_VERSION` matches the version tag.
 8. Record `ci_cd_provider` and `release_automation` in `docs/project.json`.
 
@@ -77,9 +92,12 @@ remotes without GitHub Actions.
       when `gh` is authenticated and a remote is present.
 - [ ] `release-please-config.json` and `.release-please-manifest.json` exist;
       `package-name` is `""` whenever `include-component-in-tag` is `false`.
-- [ ] The Release Please workflow exists and caches `.next/cache`.
-- [ ] `publish` and `merge` are gated on `release_created` / `released` and run
-      in the same workflow as `release`; a release-PR-only push publishes
+- [ ] `01 Tests` ends with a dispatch job that `needs` every gate, runs only on
+      `main`, and passes `tested_sha`; `02 Release Please` is
+      `workflow_dispatch`-only and stands down when `main` moved past
+      `tested_sha`. No stage uses `workflow_run` or a duplicate trigger.
+- [ ] Image workflows are dispatched by file name, once per tag, only when the
+      release stage created a release; a release-PR-only push publishes
       nothing and does not move `latest`.
 - [ ] When container publishing is enabled, `publish` builds `linux/amd64` and
       `linux/arm64` on native runners and `merge` pushes `<version>`,
@@ -91,11 +109,12 @@ remotes without GitHub Actions.
 ## Notes
 
 - Without `bootstrap-sha`, Release Please scans history from before the tooling
-  existed. A red `quality` job must never reach `release` or the image jobs.
+  existed. A red gate must never reach dispatch: the dispatch job `needs` every
+  gate, and the release stage re-verifies the tested SHA is still the tip.
 - `gh repo edit --enable-issues` is required before the forms appear on GitHub.
 - The pre-push hook is the only local execution point for Playwright and the full
   Jest project; do not add a second full-suite gate to commit-time hooks.
-- The release PR is the human gate: until the user merges it, `released` is
-  `false`, so no architecture builds and no tag is pushed. A merged release PR
+- The release PR is the human gate: until the user merges it, no release is
+  created, so no architecture builds and no tag is pushed. A merged release PR
   that stays on `autorelease: pending` means the component/branch mismatch above.
 - Details: [cicd-and-release-automation-guide.md](../cicd-and-release-automation-guide.md).
