@@ -18,7 +18,7 @@ skills hub note.
 | :--- | :--- |
 | `flutter` | `flutter-app-arch`, `flutter-component-dev`, `flutter-dev-setup`, `flutter-observability`, `flutter-setup-localization`, `flutter-spec`, `flutter-theme`, `flutter-windows-desktop` |
 | `nextjs` | `nextjs-api`, `nextjs-component-dev`, `nextjs-dev-setup`, `nextjs-health-probe`, `nextjs-i18n-usage`, `nextjs-opentelemetry`, `nextjs-page-dev`, `nextjs-project-scaffold`, `nextjs-spec`, `nextjs-storybook-story` |
-| `general` | `ag-customizer`, `docker-hardened-base-images`, `git-worktree-isolation`, `headless-woocommerce-api`, `rest-api-design`, `self-repair`, `seo-ops`, `setup-repository`, `skill-creator`, `stitch-design`, `work-milestone` |
+| `general` | `ag-customizer`, `docker-hardened-base-images`, `git-worktree-isolation`, `headless-woocommerce-api`, `rest-api-design`, `self-repair`, `seo-ops`, `setup-repository`, `skill-creator`, `stitch-design`, `ui-research`, `work-milestone` |
 
 ## Who owns what
 
@@ -42,6 +42,7 @@ skills hub note.
 | Durable project rules | `self-repair` | local |
 | Skill authoring | `skill-creator` | local |
 | Visual prototyping | `stitch-design` | local |
+| UI reference research | `ui-research` | local |
 | Cross-stack API contract | `rest-api-design` | local |
 
 ## What proves a change is done
