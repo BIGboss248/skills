@@ -512,6 +512,21 @@
         "resources/templates/stitch-meta.json.template",
         "SKILL.md"
       ]
+    },
+    {
+      "name": "ui-research",
+      "version": "05390063b261",
+      "files": [
+        "references/research-playbook.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "work-milestone",
+      "version": "feaf96fb2b21",
+      "files": [
+        "SKILL.md"
+      ]
     }
   ]
 }
