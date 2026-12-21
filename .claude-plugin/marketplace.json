@@ -46,7 +46,8 @@
         "./skills/general/seo-ops",
         "./skills/general/setup-repository",
         "./skills/general/skill-creator",
-        "./skills/general/stitch-design"
+        "./skills/general/stitch-design",
+        "./skills/general/work-milestone"
       ]
     }
   ]

@@ -18,7 +18,7 @@ skills hub note.
 | :--- | :--- |
 | `flutter` | `flutter-app-arch`, `flutter-component-dev`, `flutter-dev-setup`, `flutter-observability`, `flutter-setup-localization`, `flutter-spec`, `flutter-theme`, `flutter-windows-desktop` |
 | `nextjs` | `nextjs-api`, `nextjs-component-dev`, `nextjs-dev-setup`, `nextjs-health-probe`, `nextjs-i18n-usage`, `nextjs-opentelemetry`, `nextjs-page-dev`, `nextjs-project-scaffold`, `nextjs-spec`, `nextjs-storybook-story` |
-| `general` | `ag-customizer`, `git-worktree-isolation`, `headless-woocommerce-api`, `rest-api-design`, `self-repair`, `seo-ops`, `setup-repository`, `skill-creator`, `stitch-design` |
+| `general` | `ag-customizer`, `docker-hardened-base-images`, `git-worktree-isolation`, `headless-woocommerce-api`, `rest-api-design`, `self-repair`, `seo-ops`, `setup-repository`, `skill-creator`, `stitch-design`, `work-milestone` |
 
 ## Who owns what
 
@@ -28,6 +28,7 @@ skills hub note.
 | Write the work spec | `to-spec` | planning set |
 | Decompose into tickets | `to-tickets` | planning set |
 | Track issues and triage | `triage` | planning set |
+| Drive a milestone to completion | `work-milestone` | local |
 | Diagnose a defect | `diagnosing-bugs` | planning set |
 | Write and drive tests | `tdd` | planning set |
 | Review a change | `code-review` | planning set |
@@ -60,6 +61,8 @@ as passing.
 
 - A construction skill writes implementation and never authors tests; `tdd` does.
 - `implement` sequences work but does not override `git-worktree-isolation`.
+- `work-milestone` sequences a milestone's tickets and closes it, but does not
+  override `git-worktree-isolation`, `tdd`, `code-review`, or the planning set.
 - Stack specifications live in `docs/project.json` and `docs/design/`; work specs
   and tickets live wherever `to-spec` and `to-tickets` publish them.
 - A skill that cannot resolve its inputs states the assumption instead of
