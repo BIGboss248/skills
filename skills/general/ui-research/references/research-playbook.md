@@ -95,7 +95,24 @@ capture, no cookie banner or blank frame, and every reference present on the
 contact sheet. Inspect the contact sheet and gallery preview visually before
 presenting, then embed `contact-sheet.png` first in the reply.
 
-## 5. Final reply shape
+## 5. Persisting the result in the repo
+
+Before replying, save the finished board in the project repository:
+
+1. Confirm the folder uses the project's tracked research location
+   (`docs/research/ui/<slug>/` unless the project already has one).
+2. Run `git check-ignore -v docs/research/ui/<slug>/`; empty output means git
+   can track it. If it is ignored, add a narrow negation for the folder in
+   `.gitignore` and include that change in the commit.
+3. Confirm `README.md`, `index.html`, `contact-sheet.png`, `samples/`, and
+   `raw/` exist and are non-empty.
+4. Stage only the research folder (plus `.gitignore` only if changed) and
+   commit on the worktree branch, for example:
+   `docs(research): add <slug> UI research`.
+5. Never leave captures only in `/tmp` or the chat, and never push or merge
+   without explicit user approval.
+
+## 6. Final reply shape
 
 - Embed `contact-sheet.png` first as the single image showcasing all collected
   sources, then 3–4 close-ups of the strongest matches.

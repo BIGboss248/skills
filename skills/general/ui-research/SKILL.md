@@ -1,16 +1,18 @@
 ---
 name: ui-research
 description: >-
-  Research and screenshot real UI references for a project screen or component.
-  Use when the user asks for UI samples, UI research, design inspiration, or
-  "show me how others do this" for a screen.
+  Research and screenshot real UI references for a project screen or component,
+  then save the board in the project repository. Use when the user asks for UI
+  samples, UI research, design inspiration, or "show me how others do this"
+  for a screen.
 ---
 
 # UI Research
 
 How a request for UI samples becomes a reviewed board of real screenshots that
-fit the current project. This skill inspects, interviews, captures, and
-presents references only — it does not implement UI.
+fit the current project and is committed under `docs/research/ui/<slug>/`. This
+skill inspects, interviews, captures, and presents references only — it does
+not implement UI.
 
 ## Preconditions
 
@@ -112,7 +114,22 @@ docs/research/ui/<slug>/
 - Keep the user's original wording and locale in the fit notes (for example
   RTL layout order).
 
-## 5. Show the user all collected references
+## 5. Save the result in the repo
+
+- Keep every artifact in the project's research folder
+  (`docs/research/ui/<slug>/` by default), never only in `/tmp` or the chat.
+- Check that git tracks the folder:
+  `git check-ignore -v docs/research/ui/<slug>/` must print nothing. If it is
+  ignored, add a narrow negation for that folder to `.gitignore` so the
+  research is saved instead of silently dropped.
+- Confirm `README.md`, `index.html`, `contact-sheet.png`, `samples/`, and
+  `raw/` exist and are non-empty, then stage only the research folder (plus
+  `.gitignore` if changed) and commit on the worktree branch with a
+  Conventional Commit such as `docs(research): add <slug> UI research`.
+- Do not push or merge without the user's explicit approval; stop after the
+  commit and report its hash.
+
+## 6. Show the user all collected references
 
 - Return `contact-sheet.png` in the reply as the **first embedded image**, so
   one image showcases every collected source at once. Then embed 3–4 close-ups
@@ -135,6 +152,8 @@ docs/research/ui/<slug>/
       note.
 - [ ] `raw/`, `samples/`, `index.html`, `contact-sheet.png`, and `README.md`
       exist and were inspected.
+- [ ] Artifacts are saved in the repo under `docs/research/ui/<slug>/`, not
+      gitignored, and committed on the worktree branch.
 - [ ] `contact-sheet.png` showcases every collected source in a readable card
       grid and is embedded first in the final reply.
 - [ ] The final reply embeds the showcase image and key close-ups and ranks
@@ -158,6 +177,9 @@ docs/research/ui/<slug>/
   tokens. Save captures to disk and only read the final board and key crops.
 - **Unverified output**: inspect the contact sheet, gallery preview, and key
   crops before showing them.
+- **Untracked evidence**: a finished board left untracked, only in `/tmp`, or
+  hidden by `.gitignore` is not saved. Add a narrow ignore exception and commit
+  the research folder on the worktree branch.
 - **Incomplete showcase image**: the returned board must include every
   collected source, legible crops, source names, and pattern notes — not tiny
   unreadable full-page thumbnails or a partial selection.
